@@ -136,20 +136,20 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func rows() -> [[KeyDef]] {
-        let globe = KeyDef(title: "🌐", action: .globe, weight: 1.2, isFunction: true)
+        let globe = KeyDef(title: "🌐", action: .globe, weight: 1.0, isFunction: true)
         let backspace = KeyDef(title: "⌫", action: .backspace, weight: 1.4, isFunction: true)
-        let enter = KeyDef(title: "⏎ Enter", action: .enter, weight: 1.8, isFunction: true)
+        let enter = KeyDef(title: "⏎ Enter", action: .enter, weight: 1.4, isFunction: true)
 
         switch mode {
         case .chinese:
             var bottom: [KeyDef] = []
             if needsInputModeSwitchKey { bottom.append(globe) }
             bottom += [
-                KeyDef(title: "英", action: .toggleEnglish, weight: 1.2, isFunction: true),
-                KeyDef(title: "符", action: .toggleSymbols, weight: 1.2, isFunction: true),
-                KeyDef(title: "空白", action: .space, weight: 4.4),
-                KeyDef(title: "，", action: .insert("，"), weight: 0.9),
-                KeyDef(title: "。", action: .insert("。"), weight: 0.9),
+                KeyDef(title: "英", action: .toggleEnglish, weight: 1.0, isFunction: true),
+                KeyDef(title: "符", action: .toggleSymbols, weight: 1.0, isFunction: true),
+                KeyDef(title: "空白", action: .space, weight: 5.2),
+                KeyDef(title: "，", action: .insert("，"), weight: 0.8),
+                KeyDef(title: "。", action: .insert("。"), weight: 0.8),
                 enter
             ]
             if traitCollection.userInterfaceIdiom == .pad {
@@ -195,11 +195,11 @@ final class KeyboardViewController: UIInputViewController {
             var bottom: [KeyDef] = []
             if needsInputModeSwitchKey { bottom.append(globe) }
             bottom += [
-                KeyDef(title: "中", action: .toggleEnglish, weight: 1.2, isFunction: true),
-                KeyDef(title: "符", action: .toggleSymbols, weight: 1.2, isFunction: true),
-                KeyDef(title: "空白", action: .space, weight: 4.4),
-                KeyDef(title: ",", action: .insert(","), weight: 0.9),
-                KeyDef(title: ".", action: .insert("."), weight: 0.9),
+                KeyDef(title: "中", action: .toggleEnglish, weight: 1.0, isFunction: true),
+                KeyDef(title: "符", action: .toggleSymbols, weight: 1.0, isFunction: true),
+                KeyDef(title: "空白", action: .space, weight: 5.2),
+                KeyDef(title: ",", action: .insert(","), weight: 0.8),
+                KeyDef(title: ".", action: .insert("."), weight: 0.8),
                 enter
             ]
             return [
