@@ -174,7 +174,7 @@ final class KeyboardViewController: UIInputViewController {
                         KeyDef(title: ",", action: .code(",")),
                         KeyDef(title: ".", action: .code(".")),
                         KeyDef(title: "/", action: .insert("／")),
-                        KeyDef(title: "⌫", action: .backspace, weight: 1.5, isFunction: true)
+                        KeyDef(title: "", action: .insert(""), weight: 1.5, isFunction: true)
                     ],
                     bottom
                 ]
