@@ -147,9 +147,9 @@ final class KeyboardViewController: UIInputViewController {
             bottom += [
                 KeyDef(title: "英", action: .toggleEnglish, weight: 1.2, isFunction: true),
                 KeyDef(title: "符", action: .toggleSymbols, weight: 1.2, isFunction: true),
-                KeyDef(title: "[", action: .code("[")),
-                KeyDef(title: "]", action: .code("]")),
-                KeyDef(title: "空白", action: .space, weight: 4.2),
+                KeyDef(title: "空白", action: .space, weight: 5.5),
+                KeyDef(title: "，", action: .insert("，")),
+                KeyDef(title: "。", action: .insert("。")),
                 enter
             ]
             if traitCollection.userInterfaceIdiom == .pad {
@@ -197,9 +197,9 @@ final class KeyboardViewController: UIInputViewController {
             bottom += [
                 KeyDef(title: "中", action: .toggleEnglish, weight: 1.2, isFunction: true),
                 KeyDef(title: "符", action: .toggleSymbols, weight: 1.2, isFunction: true),
+                KeyDef(title: "空白", action: .space, weight: 5.5),
                 KeyDef(title: ",", action: .insert(",")),
                 KeyDef(title: ".", action: .insert(".")),
-                KeyDef(title: "空白", action: .space, weight: 4.2),
                 enter
             ]
             return [
