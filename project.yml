@@ -1,0 +1,74 @@
+name: BoshiamyKeyboard
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  BoshiamyApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: BoshiamyApp
+    dependencies:
+      - target: BoshiamyKeyboard
+        embed: true
+    info:
+      path: BoshiamyApp/Info.plist
+      properties:
+        CFBundleDisplayName: 無蝦米鍵盤
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.boshiamy
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: BoshiamyApp/Info.plist
+  BoshiamyKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BoshiamyKeyboard
+    info:
+      path: BoshiamyKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 無蝦米
+        NSExtension:
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: zh-Hant
+            RequestsOpenAccess: false
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.boshiamy.keyboard
+        INFOPLIST_FILE: BoshiamyKeyboard/Info.plist
+        SKIP_INSTALL: true
+schemes:
+  BoshiamyApp:
+    build:
+      targets:
+        BoshiamyApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
