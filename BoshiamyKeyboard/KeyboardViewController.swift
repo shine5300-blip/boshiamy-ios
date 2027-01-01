@@ -150,7 +150,7 @@ final class KeyboardViewController: UIInputViewController {
                 KeyDef(title: "空白", action: .space, weight: 5.2),
                 KeyDef(title: "，", action: .insert("，"), weight: 0.8),
                 KeyDef(title: "。", action: .insert("。"), weight: 0.8),
-                enter
+                KeyDef(title: "", action: .insert(""), weight: 1.4, isFunction: true)
             ]
             if traitCollection.userInterfaceIdiom == .pad {
                 // 仿實體鍵盤位置：數字列、[ ] 在 P 右邊、; ' 在 L 右邊、, . 在 M 右邊，列與列錯開。
@@ -164,10 +164,10 @@ final class KeyboardViewController: UIInputViewController {
                         KeyDef(title: "[", action: .code("[")),
                         KeyDef(title: "]", action: .code("]"))
                     ],
-                    [KeyDef(title: "", action: .insert(""), weight: 0.5, isFunction: true)]
-                        + letterKeys("asdfghjkl") + [
+                    letterKeys("asdfghjkl") + [
                         KeyDef(title: ";", action: .insert("；")),
-                        KeyDef(title: "'", action: .code("'"))
+                        KeyDef(title: "'", action: .code("'")),
+                        KeyDef(title: "⏎ Enter", action: .enter, weight: 1.5, isFunction: true)
                     ],
                     [KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)]
                         + letterKeys("zxcvbnm") + [
@@ -200,7 +200,7 @@ final class KeyboardViewController: UIInputViewController {
                 KeyDef(title: "空白", action: .space, weight: 5.2),
                 KeyDef(title: ",", action: .insert(","), weight: 0.8),
                 KeyDef(title: ".", action: .insert("."), weight: 0.8),
-                enter
+                KeyDef(title: "", action: .insert(""), weight: 1.4, isFunction: true)
             ]
             return [
                 englishLetterKeys("qwertyuiop"),
