@@ -273,6 +273,21 @@ final class KeyboardViewController: UIInputViewController {
         button.titleLabel?.font = UIFont.systemFont(ofSize: key.isFunction ? 20 : 27)
         button.setTitleColor(UIColor.label, for: .normal)
         button.backgroundColor = key.isFunction ? UIColor.systemGray4 : UIColor.systemBackground
+        if key.title == "F" || key.title == "J" {
+            // 基準鍵標記：像實體鍵盤 F、J 上的凸點，手指找得到位置。
+            let title = NSMutableAttributedString(string: key.title + "\n•")
+            title.addAttribute(.font, value: UIFont.systemFont(ofSize: 27, weight: .bold),
+                               range: NSRange(location: 0, length: 1))
+            title.addAttribute(.font, value: UIFont.systemFont(ofSize: 14, weight: .bold),
+                               range: NSRange(location: 2, length: 1))
+            title.addAttribute(.foregroundColor, value: UIColor.systemOrange,
+                               range: NSRange(location: 2, length: 1))
+            button.setAttributedTitle(title, for: .normal)
+            button.titleLabel?.numberOfLines = 2
+            button.titleLabel?.textAlignment = .center
+            button.layer.borderWidth = 2
+            button.layer.borderColor = UIColor.systemOrange.cgColor
+        }
         if key.title.isEmpty {
             button.backgroundColor = .clear
             button.isEnabled = false
