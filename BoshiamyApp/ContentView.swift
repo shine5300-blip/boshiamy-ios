@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
@@ -15,6 +16,13 @@ struct ContentView: View {
                     Spacer()
                     Button("清空") { model.clearAll() }
                         .disabled(model.text.isEmpty && model.composition.isEmpty)
+                    Button("複製全部") {
+                        if let first = model.candidates.first { model.commit(first) }
+                        UIPasteboard.general.string = model.text
+                        model.clearAll()
+                    }
+                    .disabled(model.text.isEmpty && model.candidates.isEmpty)
+                    .keyboardShortcut(.return, modifiers: [.command, .shift])
                     Button("分享") {
                         if let first = model.candidates.first { model.commit(first) }
                         showShare = true
@@ -36,7 +44,7 @@ struct ContentView: View {
                 }
 
                 if !compact {
-                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 直接送到 LINE（不用經過分享選單）。")
+                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 直接送到 LINE；分割畫面時按 ⇧+⌘+Enter 複製全部，點旁邊 App 的輸入框按 ⌘+V 貼上。")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
