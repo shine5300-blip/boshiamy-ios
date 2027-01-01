@@ -116,8 +116,9 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeight() {
         let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
         let isPad = traitCollection.userInterfaceIdiom == .pad
-        let keyHeight: CGFloat = isPad ? 84 : (width > 500 ? 42 : 50)
-        let total = 2 + 40 + 6 + keyHeight * 4 + 8 * 3 + 6
+        let keyHeight: CGFloat = isPad ? 74 : (width > 500 ? 42 : 50)
+        let rowCount: CGFloat = isPad ? 5 : 4
+        let total = 2 + 40 + 6 + keyHeight * rowCount + 8 * (rowCount - 1) + 6
         if let existing = heightConstraint {
             existing.constant = total
         } else {
@@ -131,7 +132,7 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - 按鍵定義
 
     private func letterKeys(_ letters: String) -> [KeyDef] {
-        return letters.map { KeyDef(title: String($0), action: .code(String($0))) }
+        return letters.map { KeyDef(title: String($0).uppercased(), action: .code(String($0))) }
     }
 
     private func rows() -> [[KeyDef]] {
@@ -151,6 +152,33 @@ final class KeyboardViewController: UIInputViewController {
                 KeyDef(title: "空白", action: .space, weight: 4.2),
                 enter
             ]
+            if traitCollection.userInterfaceIdiom == .pad {
+                // 仿實體鍵盤位置：數字列、[ ] 在 P 右邊、; ' 在 L 右邊、, . 在 M 右邊，列與列錯開。
+                return [
+                    insertKeys("1234567890") + [
+                        KeyDef(title: "-", action: .insert("-")),
+                        KeyDef(title: "=", action: .insert("=")),
+                        KeyDef(title: "⌫", action: .backspace, weight: 2, isFunction: true)
+                    ],
+                    letterKeys("qwertyuiop") + [
+                        KeyDef(title: "[", action: .code("[")),
+                        KeyDef(title: "]", action: .code("]"))
+                    ],
+                    [KeyDef(title: "", action: .insert(""), weight: 0.5, isFunction: true)]
+                        + letterKeys("asdfghjkl") + [
+                        KeyDef(title: ";", action: .insert("；")),
+                        KeyDef(title: "'", action: .code("'"))
+                    ],
+                    [KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)]
+                        + letterKeys("zxcvbnm") + [
+                        KeyDef(title: ",", action: .code(",")),
+                        KeyDef(title: ".", action: .code(".")),
+                        KeyDef(title: "/", action: .insert("／")),
+                        KeyDef(title: "⌫", action: .backspace, weight: 1.5, isFunction: true)
+                    ],
+                    bottom
+                ]
+            }
             return [
                 letterKeys("qwertyuiop"),
                 letterKeys("asdfghjkl"),
@@ -202,7 +230,7 @@ final class KeyboardViewController: UIInputViewController {
     private func englishLetterKeys(_ letters: String) -> [KeyDef] {
         return letters.map { letter in
             let text = shifted ? String(letter).uppercased() : String(letter)
-            return KeyDef(title: text, action: .insert(text))
+            return KeyDef(title: String(letter).uppercased(), action: .insert(text))
         }
     }
 
@@ -245,6 +273,11 @@ final class KeyboardViewController: UIInputViewController {
         button.titleLabel?.font = UIFont.systemFont(ofSize: key.isFunction ? 20 : 27)
         button.setTitleColor(UIColor.label, for: .normal)
         button.backgroundColor = key.isFunction ? UIColor.systemGray4 : UIColor.systemBackground
+        if key.title.isEmpty {
+            button.backgroundColor = .clear
+            button.isEnabled = false
+            button.layer.shadowOpacity = 0
+        }
         button.layer.cornerRadius = 7
         button.layer.shadowColor = UIColor.black.cgColor
         button.layer.shadowOpacity = 0.18
