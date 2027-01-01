@@ -22,7 +22,7 @@ targets:
     info:
       path: BoshiamyApp/Info.plist
       properties:
-        CFBundleDisplayName: 無蝦米鍵盤
+        CFBundleDisplayName: Boshiamy
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -49,7 +49,7 @@ targets:
     info:
       path: BoshiamyKeyboard/Info.plist
       properties:
-        CFBundleDisplayName: 無蝦米
+        CFBundleDisplayName: Boshiamy
         NSExtension:
           NSExtensionAttributes:
             IsASCIICapable: false
