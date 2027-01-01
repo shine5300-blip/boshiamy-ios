@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
     @State private var showShare = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         GeometryReader { geo in
@@ -14,11 +15,19 @@ struct ContentView: View {
                     Spacer()
                     Button("清空") { model.clearAll() }
                         .disabled(model.text.isEmpty && model.composition.isEmpty)
-                    Button {
+                    Button("分享") {
                         if let first = model.candidates.first { model.commit(first) }
                         showShare = true
+                    }
+                    .disabled(model.text.isEmpty && model.candidates.isEmpty)
+                    Button {
+                        if let first = model.candidates.first { model.commit(first) }
+                        let encoded = model.text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+                        if let url = URL(string: "https://line.me/R/share?text=\(encoded)") {
+                            openURL(url)
+                        }
                     } label: {
-                        Label("分享送出", systemImage: "square.and.arrow.up")
+                        Label("送到 LINE", systemImage: "paperplane.fill")
                             .font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
@@ -27,7 +36,7 @@ struct ContentView: View {
                 }
 
                 if !compact {
-                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 分享送出。把這個 App 拉成浮動小窗，就能在任何 App 上面打。")
+                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 直接送到 LINE（不用經過分享選單）。")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
