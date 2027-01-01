@@ -36,6 +36,10 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIRequiresFullScreen: false
+        LSApplicationQueriesSchemes:
+          - googleapp
+          - fb-messenger
+          - googlechrome
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.boshiamy
