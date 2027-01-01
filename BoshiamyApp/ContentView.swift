@@ -3,7 +3,6 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
-    @State private var showShare = false
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -14,65 +13,131 @@ struct ContentView: View {
         let encoded = preparedText().addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         if let url = URL(string: base + encoded) { openURL(url) }
     }
+    private func copyAndOpen(_ urlString: String, fallback: String? = nil) {
+        UIPasteboard.general.string = preparedText()
+        guard let url = URL(string: urlString) else { return }
+        UIApplication.shared.open(url, options: [:]) { success in
+            if !success, let fallback, let fb = URL(string: fallback) {
+                UIApplication.shared.open(fb)
+            }
+        }
+    }
+
+    private var topButton: some View { EmptyView() }
 
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.width < 520
             VStack(alignment: .leading, spacing: compact ? 8 : 12) {
-                HStack {
+                HStack(spacing: 8) {
                     Text("無蝦米")
                         .font(compact ? .title2.bold() : .largeTitle.bold())
                     Spacer()
                     Button("清空") { model.clearAll() }
+                        .frame(width: 86, height: 46)
+                        .background(Color(.secondarySystemBackground))
+                        .cornerRadius(12)
                         .disabled(model.text.isEmpty && model.composition.isEmpty)
                     Button("複製全部") {
-                        if let first = model.candidates.first { model.commit(first) }
-                        UIPasteboard.general.string = model.text
+                        UIPasteboard.general.string = preparedText()
                         model.clearAll()
                     }
+                    .frame(width: 86, height: 46)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(12)
                     .disabled(model.text.isEmpty && model.candidates.isEmpty)
                     .keyboardShortcut(.return, modifiers: [.command, .shift])
-                    Button("分享") {
-                        if let first = model.candidates.first { model.commit(first) }
-                        showShare = true
-                    }
-                    .disabled(model.text.isEmpty && model.candidates.isEmpty)
                     Button {
-                        if let first = model.candidates.first { model.commit(first) }
-                        let encoded = model.text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-                        if let url = URL(string: "https://line.me/R/share?text=\(encoded)") {
-                            openURL(url)
-                        }
+                        openEncoded("https://line.me/R/share?text=")
                     } label: {
-                        Label("送到 LINE", systemImage: "paperplane.fill")
+                        Label("傳送", systemImage: "paperplane.fill")
                             .font(.headline)
+                            .frame(width: 86, height: 46)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .background(Color.accentColor)
+                    .foregroundColor(.white)
+                    .cornerRadius(12)
                     .disabled(model.text.isEmpty && model.candidates.isEmpty)
                     .keyboardShortcut(.return, modifiers: .command)
                 }
+                .buttonStyle(.plain)
 
-                HStack(spacing: 8) {
-                    Button("Gemini") {
-                        UIPasteboard.general.string = preparedText()
-                        if let url = URL(string: "googleapp://robin") { openURL(url) }
+                HStack(spacing: 12) {
+                    // Gemini (Google app)
+                    Button {
+                        copyAndOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
+                    } label: {
+                        Image(systemName: "sparkle")
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundColor(Color(red: 0.28, green: 0.59, blue: 0.89))
+                            .frame(width: 46, height: 46)
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
                     }
                     .keyboardShortcut("1", modifiers: .command)
-                    Button("LINE") { openEncoded("https://line.me/R/share?text=") }
-                        .keyboardShortcut("2", modifiers: .command)
-                    Button("Messages") { openEncoded("sms:&body=") }
-                        .keyboardShortcut("3", modifiers: .command)
-                    Button("Chrome") { openEncoded("googlechrome://www.google.com/search?q=") }
-                        .keyboardShortcut("4", modifiers: .command)
+                    // LINE
+                    Button {
+                        openEncoded("https://line.me/R/share?text=")
+                    } label: {
+                        Text("LINE")
+                            .font(.system(size: 13, weight: .heavy))
+                            .foregroundColor(.white)
+                            .frame(width: 46, height: 46)
+                            .background(Color(red: 0.02, green: 0.78, blue: 0.33))
+                            .cornerRadius(12)
+                    }
+                    .keyboardShortcut("2", modifiers: .command)
+                    // Messenger
+                    Button {
+                        copyAndOpen("fb-messenger://", fallback: "https://www.messenger.com/")
+                    } label: {
+                        Image(systemName: "bolt.fill")
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(width: 46, height: 46)
+                            .background(LinearGradient(colors: [Color(red: 0, green: 0.78, blue: 1), Color(red: 0.63, green: 0.2, blue: 1), Color(red: 1, green: 0.32, blue: 0.5)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .cornerRadius(12)
+                    }
+                    .keyboardShortcut("3", modifiers: .command)
+                    // Chrome
+                    Button {
+                        openEncoded("googlechrome://www.google.com/search?q=")
+                    } label: {
+                        ZStack {
+                            Circle().fill(Color(red: 0.98, green: 0.74, blue: 0.02))
+                            Circle().fill(Color(red: 0.26, green: 0.52, blue: 0.96))
+                                .frame(width: 20, height: 20)
+                                .overlay(Circle().stroke(Color.white, lineWidth: 3))
+                        }
+                        .frame(width: 44, height: 44)
+                        .frame(width: 46, height: 46)
+                        .background(Color.white)
+                        .cornerRadius(12)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+                    }
+                    .keyboardShortcut("4", modifiers: .command)
+                    // Muse
+                    Button {
+                        copyAndOpen("https://muse.ai")
+                    } label: {
+                        Text("m")
+                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                            .italic()
+                            .foregroundColor(Color(red: 0.1, green: 0.35, blue: 0.95))
+                            .frame(width: 46, height: 46)
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+                    }
+                    .keyboardShortcut("5", modifiers: .command)
                     Spacer()
-                    Text("⌘1 Gemini（貼上）⌘2 LINE ⌘3 Messages ⌘4 Chrome")
-                        .font(.footnote).foregroundColor(.secondary)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
                 .disabled(model.text.isEmpty && model.candidates.isEmpty)
 
                 if !compact {
-                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 直接送到 LINE；分割畫面時按 ⇧+⌘+Enter 複製全部，點旁邊 App 的輸入框按 ⌘+V 貼上。")
+                    Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 傳送；分割畫面時按 ⇧+⌘+Enter 複製全部，點旁邊 App 的輸入框按 ⌘+V 貼上。")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
@@ -114,9 +179,6 @@ struct ContentView: View {
                 }
             }
             .padding(compact ? 10 : 16)
-        }
-        .sheet(isPresented: $showShare) {
-            ShareSheet(text: model.text)
         }
     }
 }
