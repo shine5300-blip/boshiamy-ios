@@ -75,7 +75,7 @@ final class KeyboardViewController: UIInputViewController {
         candidateStack.translatesAutoresizingMaskIntoConstraints = false
         candidateScroll.addSubview(candidateStack)
 
-        compositionLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        compositionLabel.font = UIFont.systemFont(ofSize: 19, weight: .semibold)
         compositionLabel.textColor = UIColor.systemOrange
         compositionLabel.textAlignment = .center
         compositionLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -116,7 +116,7 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeight() {
         let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
         let isPad = traitCollection.userInterfaceIdiom == .pad
-        let keyHeight: CGFloat = isPad ? 62 : (width > 500 ? 42 : 50)
+        let keyHeight: CGFloat = isPad ? 84 : (width > 500 ? 42 : 50)
         let total = 2 + 40 + 6 + keyHeight * 4 + 8 * 3 + 6
         if let existing = heightConstraint {
             existing.constant = total
@@ -242,7 +242,7 @@ final class KeyboardViewController: UIInputViewController {
     private func makeButton(for key: KeyDef) -> UIButton {
         let button = UIButton(type: .system)
         button.setTitle(key.title, for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: key.isFunction ? 17 : 20)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: key.isFunction ? 20 : 27)
         button.setTitleColor(UIColor.label, for: .normal)
         button.backgroundColor = key.isFunction ? UIColor.systemGray4 : UIColor.systemBackground
         button.layer.cornerRadius = 7
@@ -282,7 +282,7 @@ final class KeyboardViewController: UIInputViewController {
             for (index, word) in candidates.enumerated() {
                 let button = UIButton(type: .system)
                 button.setTitle(word, for: .normal)
-                button.titleLabel?.font = UIFont.systemFont(ofSize: 20)
+                button.titleLabel?.font = UIFont.systemFont(ofSize: 24)
                 button.setTitleColor(index == 0 ? UIColor.systemOrange : UIColor.label, for: .normal)
                 button.contentEdgeInsets = UIEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
                 button.tag = index
