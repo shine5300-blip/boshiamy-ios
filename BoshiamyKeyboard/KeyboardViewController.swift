@@ -27,6 +27,7 @@ final class KeyboardViewController: UIInputViewController {
         let action: KeyAction
         var weight: CGFloat = 1
         var isFunction: Bool = false
+        var subtitle: String = ""
     }
 
     private var mode: Mode = .chinese
@@ -116,8 +117,8 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeight() {
         let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
         let isPad = traitCollection.userInterfaceIdiom == .pad
-        let keyHeight: CGFloat = isPad ? 74 : (width > 500 ? 42 : 50)
-        let rowCount: CGFloat = isPad ? 5 : 4
+        let keyHeight: CGFloat = isPad ? 88 : (width > 500 ? 42 : 50)
+        let rowCount: CGFloat = 4
         let total = 2 + 40 + 6 + keyHeight * rowCount + 8 * (rowCount - 1) + 6
         if let existing = heightConstraint {
             existing.constant = total
@@ -147,41 +148,35 @@ final class KeyboardViewController: UIInputViewController {
             bottom += [
                 KeyDef(title: "英", action: .toggleEnglish, weight: 1.0, isFunction: true),
                 KeyDef(title: "符", action: .toggleSymbols, weight: 1.0, isFunction: true),
-                KeyDef(title: "空白", action: .space, weight: 5.2),
+                KeyDef(title: "空白", action: .space, weight: 6.5),
                 KeyDef(title: "，", action: .insert("，"), weight: 0.8),
                 KeyDef(title: "。", action: .insert("。"), weight: 0.8)
             ]
             if traitCollection.userInterfaceIdiom == .pad {
-                bottom += [
-                    KeyDef(title: "[", action: .code("["), weight: 0.7),
-                    KeyDef(title: "]", action: .code("]"), weight: 0.7)
-                ]
             } else {
                 bottom.append(KeyDef(title: "", action: .insert(""), weight: 1.4, isFunction: true))
             }
             if traitCollection.userInterfaceIdiom == .pad {
-                // 仿實體鍵盤位置：數字列、[ ] 在 P 右邊、; ' 在 L 右邊、, . 在 M 右邊，列與列錯開。
+                // 照原生英文鍵盤排：數字小字在 Q 排上、A 排錯開、Z 排兩邊 Shift、長空白。
+                func subKeys(_ letters: String, _ subs: String) -> [KeyDef] {
+                    return zip(letters, subs).map { KeyDef(title: String($0).uppercased(), action: .code(String($0)), subtitle: String($1)) }
+                }
                 return [
-                    insertKeys("1234567890") + [
-                        KeyDef(title: "-", action: .insert("-")),
-                        KeyDef(title: "=", action: .insert("=")),
-                        KeyDef(title: "⌫", action: .backspace, weight: 2, isFunction: true)
+                    subKeys("qwertyuiop", "1234567890") + [
+                        KeyDef(title: "⌫", action: .backspace, weight: 1.5, isFunction: true)
                     ],
-                    [KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)]
-                        + letterKeys("qwertyuiop") + [
-                        KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)
+                    [KeyDef(title: "", action: .insert(""), weight: 0.17, isFunction: true)]
+                        + subKeys("asdfghjkl", "@#$&*()'\"") + [
+                        KeyDef(title: "⏎ Enter", action: .enter, weight: 1.5, isFunction: true)
                     ],
-                    [KeyDef(title: "", action: .insert(""), weight: 0.5, isFunction: true)]
-                        + letterKeys("asdfghjkl") + [
-                        KeyDef(title: "⏎ Enter", action: .enter, weight: 2, isFunction: true)
-                    ],
-                    [KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)]
-                        + letterKeys("zxcvbnm") + [
-                        KeyDef(title: ",", action: .code(",")),
-                        KeyDef(title: ".", action: .code(".")),
-                        KeyDef(title: "/", action: .insert("／")),
-                        KeyDef(title: ";", action: .insert("；")),
-                        KeyDef(title: "'", action: .code("'"))
+                    [KeyDef(title: "⇧", action: .shift, weight: 1, isFunction: true)]
+                        + subKeys("zxcvbnm", "%-+=/;:") + [
+                        KeyDef(title: ",", action: .code(","), weight: 0.92, subtitle: "!"),
+                        KeyDef(title: ".", action: .code("."), weight: 0.92, subtitle: "?"),
+                        KeyDef(title: ";", action: .insert("；"), weight: 0.92),
+                        KeyDef(title: "'", action: .code("'"), weight: 0.92),
+                        KeyDef(title: "[", action: .code("["), weight: 0.8),
+                        KeyDef(title: "]", action: .code("]"), weight: 0.8)
                     ],
                     bottom
                 ]
@@ -280,6 +275,15 @@ final class KeyboardViewController: UIInputViewController {
         button.titleLabel?.font = UIFont.systemFont(ofSize: key.isFunction ? 20 : 27)
         button.setTitleColor(UIColor.label, for: .normal)
         button.backgroundColor = key.isFunction ? UIColor.systemGray4 : UIColor.systemBackground
+        if !key.subtitle.isEmpty {
+            let title = NSMutableAttributedString(string: key.subtitle + "\n" + key.title)
+            title.addAttribute(.font, value: UIFont.systemFont(ofSize: 13), range: NSRange(location: 0, length: key.subtitle.count))
+            title.addAttribute(.foregroundColor, value: UIColor.secondaryLabel, range: NSRange(location: 0, length: key.subtitle.count))
+            title.addAttribute(.font, value: UIFont.systemFont(ofSize: 27), range: NSRange(location: key.subtitle.count + 1, length: key.title.count))
+            button.setAttributedTitle(title, for: .normal)
+            button.titleLabel?.numberOfLines = 2
+            button.titleLabel?.textAlignment = .center
+        }
         if key.title == "F" || key.title == "J" {
             // 基準鍵標記：像實體鍵盤 F、J 上的凸點，手指找得到位置。
             let title = NSMutableAttributedString(string: key.title + "\n•")
