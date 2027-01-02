@@ -3,10 +3,6 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
-    @StateObject private var gemini = GeminiChatModel()
-    @State private var showGemini = false
-    @State private var keyInput = ""
-    @State private var keySaved = false
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -92,7 +88,7 @@ struct ContentView: View {
                 HStack(spacing: 12) {
                     // Gemini (Google app)
                     Button {
-                        let q = preparedText(); showGemini = true; if gemini.hasKey && !q.isEmpty { gemini.ask(q); model.clearAll() }
+                        copyAndOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
                     } label: {
                         Image(uiImage: IconImages.gemini)
                             .resizable()
@@ -182,40 +178,4 @@ struct ContentView: View {
             }
             .padding(compact ? 10 : 16)
         }
-        .sheet(isPresented: $showGemini) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Gemini").font(.title2.bold())
-                    Spacer()
-                    Button("關閉") { showGemini = false }
-                }
-                if true {
-                    Text("貼上妳的 Gemini 金鑰（免費），按儲存。貼錯可以再貼新的換掉。")
-                        .font(.footnote).foregroundColor(.secondary)
-                    SecureField("貼上 Gemini 金鑰", text: $keyInput)
-                        .textFieldStyle(.roundedBorder)
-                    Button(keySaved ? "已儲存 ✓" : "儲存金鑰") { gemini.saveKey(keyInput); keySaved = true }
-                        .buttonStyle(.borderedProminent)
-                }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(gemini.turns) { turn in
-                            Text(turn.text)
-                                .padding(10)
-                                .frame(maxWidth: .infinity, alignment: turn.role == "user" ? .trailing : .leading)
-                                .background(turn.role == "user" ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground))
-                                .cornerRadius(12)
-                        }
-                        if gemini.loading { ProgressView("Gemini 思考中…") }
-                        if let err = gemini.errorText {
-                            Text(err).font(.footnote).foregroundColor(.red)
-                        }
-                    }
-                }
-                Text("要繼續問：關閉這個畫面，在無蝦米打字，再按 Gemini 圖示，就會接著問。")
-                    .font(.footnote).foregroundColor(.secondary)
-            }
-            .padding(16)
-        }
-    }
 }
