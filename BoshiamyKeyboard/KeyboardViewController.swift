@@ -437,7 +437,11 @@ final class KeyboardViewController: UIInputViewController {
                 // 4 碼還沒有字：繼續組到 5 碼。
                 composition += char
             }
-            // 已滿 5 碼又查無字：不動作，等使用者刪改。
+            else {
+                // 滿 5 碼：自動上第一候選（無候選上原碼），接著組下一個，不卡住。
+                textDocumentProxy.insertText(candidates.first ?? composition)
+                composition = char
+            }
         } else {
             composition += char
         }
