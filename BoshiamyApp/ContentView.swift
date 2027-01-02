@@ -3,6 +3,7 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
+    @State private var showShare = false
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -65,7 +66,7 @@ struct ContentView: View {
                 HStack(spacing: 12) {
                     // Gemini (Google app)
                     Button {
-                        copyAndOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
+                        _ = preparedText(); showShare = true
                     } label: {
                         Image(uiImage: IconImages.gemini)
                             .resizable()
@@ -83,7 +84,7 @@ struct ContentView: View {
                     .keyboardShortcut("2", modifiers: .command)
                     // Messenger
                     Button {
-                        copyAndOpen("fb-messenger://", fallback: "https://www.messenger.com/")
+                        _ = preparedText(); showShare = true
                     } label: {
                         Image(uiImage: IconImages.messenger)
                             .resizable()
@@ -156,6 +157,9 @@ struct ContentView: View {
                 }
             }
             .padding(compact ? 10 : 16)
+        }
+        .sheet(isPresented: $showShare) {
+            ShareSheet(text: model.text)
         }
     }
 }
