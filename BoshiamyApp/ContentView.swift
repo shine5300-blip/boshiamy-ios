@@ -3,6 +3,9 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
+    @StateObject private var gemini = GeminiChatModel()
+    @State private var showGemini = false
+    @State private var keyInput = ""
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -88,7 +91,7 @@ struct ContentView: View {
                 HStack(spacing: 12) {
                     // Gemini (Google app)
                     Button {
-                        shareOrOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
+                        let q = preparedText(); showGemini = true; if gemini.hasKey && !q.isEmpty { gemini.ask(q); model.clearAll() }
                     } label: {
                         Image(uiImage: IconImages.gemini)
                             .resizable()
@@ -106,7 +109,7 @@ struct ContentView: View {
                     .keyboardShortcut("2", modifiers: .command)
                     // Messenger
                     Button {
-                        shareOrOpen("fb-messenger://", fallback: "https://www.messenger.com/")
+                        copyAndOpen("fb-messenger://", fallback: "https://www.messenger.com/")
                     } label: {
                         Image(uiImage: IconImages.messenger)
                             .resizable()
@@ -179,4 +182,39 @@ struct ContentView: View {
             .padding(compact ? 10 : 16)
         }
     }
+        .sheet(isPresented: $showGemini) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Gemini").font(.title2.bold())
+                    Spacer()
+                    Button("關閉") { showGemini = false }
+                }
+                if !gemini.hasKey {
+                    Text("第一次要貼上妳的 Gemini 金鑰（免費）。拿到金鑰後貼在下面，按儲存，以後不用再貼。")
+                        .font(.footnote).foregroundColor(.secondary)
+                    SecureField("貼上 Gemini 金鑰", text: $keyInput)
+                        .textFieldStyle(.roundedBorder)
+                    Button("儲存金鑰") { gemini.saveKey(keyInput) }
+                        .buttonStyle(.borderedProminent)
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(gemini.turns) { turn in
+                            Text(turn.text)
+                                .padding(10)
+                                .frame(maxWidth: .infinity, alignment: turn.role == "user" ? .trailing : .leading)
+                                .background(turn.role == "user" ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground))
+                                .cornerRadius(12)
+                        }
+                        if gemini.loading { ProgressView("Gemini 思考中…") }
+                        if let err = gemini.errorText {
+                            Text(err).font(.footnote).foregroundColor(.red)
+                        }
+                    }
+                }
+                Text("要繼續問：關閉這個畫面，在無蝦米打字，再按 Gemini 圖示，就會接著問。")
+                    .font(.footnote).foregroundColor(.secondary)
+            }
+            .padding(16)
+        }
 }
