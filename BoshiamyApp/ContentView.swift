@@ -3,7 +3,6 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var model = HardwareTypingModel()
-    @State private var showShare = false
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -22,6 +21,29 @@ struct ContentView: View {
                 UIApplication.shared.open(fb)
             }
         }
+    }
+
+
+    private func shareOrOpen(_ urlString: String, fallback: String) {
+        let text = preparedText()
+        UIPasteboard.general.string = text
+        if text.isEmpty {
+            copyAndOpen(urlString, fallback: fallback)
+            return
+        }
+        let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+            copyAndOpen(urlString, fallback: fallback); return
+        }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        if let pop = vc.popoverPresentationController {
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: 120, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        top.present(vc, animated: true)
     }
 
     private var topButton: some View { EmptyView() }
@@ -66,7 +88,7 @@ struct ContentView: View {
                 HStack(spacing: 12) {
                     // Gemini (Google app)
                     Button {
-                        _ = preparedText(); showShare = true
+                        shareOrOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
                     } label: {
                         Image(uiImage: IconImages.gemini)
                             .resizable()
@@ -84,7 +106,7 @@ struct ContentView: View {
                     .keyboardShortcut("2", modifiers: .command)
                     // Messenger
                     Button {
-                        _ = preparedText(); showShare = true
+                        shareOrOpen("fb-messenger://", fallback: "https://www.messenger.com/")
                     } label: {
                         Image(uiImage: IconImages.messenger)
                             .resizable()
@@ -112,8 +134,6 @@ struct ContentView: View {
                     Spacer()
                 }
                 .buttonStyle(.plain)
-                .disabled(model.text.isEmpty && model.candidates.isEmpty)
-
                 if !compact {
                     Text("外接鍵盤直接打：打字根組字，空白鍵選第一個字，數字鍵選字，Enter 換行，⌘+Enter 傳送；分割畫面時按 ⇧+⌘+Enter 複製全部，點旁邊 App 的輸入框按 ⌘+V 貼上。")
                         .font(.footnote)
@@ -157,9 +177,6 @@ struct ContentView: View {
                 }
             }
             .padding(compact ? 10 : 16)
-        }
-        .sheet(isPresented: $showShare) {
-            ShareSheet(text: model.text)
         }
     }
 }
