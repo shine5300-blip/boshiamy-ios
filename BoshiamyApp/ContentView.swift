@@ -188,8 +188,8 @@ struct ContentView: View {
                     Spacer()
                     Button("關閉") { showGemini = false }
                 }
-                if !gemini.hasKey {
-                    Text("第一次要貼上妳的 Gemini 金鑰（免費）。拿到金鑰後貼在下面，按儲存，以後不用再貼。")
+                if true {
+                    Text("貼上妳的 Gemini 金鑰（免費），按儲存。貼錯可以再貼新的換掉。")
                         .font(.footnote).foregroundColor(.secondary)
                     SecureField("貼上 Gemini 金鑰", text: $keyInput)
                         .textFieldStyle(.roundedBorder)
