@@ -6,6 +6,7 @@ struct ContentView: View {
     @StateObject private var gemini = GeminiChatModel()
     @State private var showGemini = false
     @State private var keyInput = ""
+    @State private var keySaved = false
     @Environment(\.openURL) private var openURL
 
     private func preparedText() -> String {
@@ -193,7 +194,7 @@ struct ContentView: View {
                         .font(.footnote).foregroundColor(.secondary)
                     SecureField("貼上 Gemini 金鑰", text: $keyInput)
                         .textFieldStyle(.roundedBorder)
-                    Button("儲存金鑰") { gemini.saveKey(keyInput) }
+                    Button(keySaved ? "已儲存 ✓" : "儲存金鑰") { gemini.saveKey(keyInput); keySaved = true }
                         .buttonStyle(.borderedProminent)
                 }
                 ScrollView {
