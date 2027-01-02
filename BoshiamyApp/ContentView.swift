@@ -179,3 +179,4 @@ struct ContentView: View {
             .padding(compact ? 10 : 16)
         }
 }
+}
