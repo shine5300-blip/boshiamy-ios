@@ -181,7 +181,6 @@ struct ContentView: View {
             }
             .padding(compact ? 10 : 16)
         }
-    }
         .sheet(isPresented: $showGemini) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -217,4 +216,5 @@ struct ContentView: View {
             }
             .padding(16)
         }
+    }
 }
