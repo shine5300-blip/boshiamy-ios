@@ -11,6 +11,7 @@ final class HardwareTypingModel: ObservableObject {
 
     private let engine = AppBoshiamyEngine.shared
     weak var textView: UITextView?
+    var onEnterSend: (() -> Void)?
 
     private func refreshCandidates() {
         candidates = composition.isEmpty ? [] : engine.candidates(for: composition)
@@ -44,11 +45,13 @@ final class HardwareTypingModel: ObservableObject {
         }
         // Enter
         if replacement == "\n" {
-            if !composition.isEmpty {
+            if !composition.isEmpty, let first = candidates.first {
+                commit(first)
+            } else if !composition.isEmpty {
                 commit(composition)
-                return true
             }
-            return false
+            onEnterSend?()
+            return true
         }
         // 空白鍵選第一候選
         if replacement == " " {
