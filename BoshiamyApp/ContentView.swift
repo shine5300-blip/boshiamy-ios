@@ -67,68 +67,45 @@ struct ContentView: View {
                     Button {
                         copyAndOpen("googleapp://robin", fallback: "https://gemini.google.com/app")
                     } label: {
-                        Image(systemName: "sparkle")
-                            .font(.system(size: 28, weight: .semibold))
-                            .foregroundColor(Color(red: 0.28, green: 0.59, blue: 0.89))
+                        Image(uiImage: IconImages.gemini)
+                            .resizable()
                             .frame(width: 46, height: 46)
-                            .background(Color.white)
-                            .cornerRadius(12)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
                     }
                     .keyboardShortcut("1", modifiers: .command)
                     // LINE
                     Button {
                         openEncoded("https://line.me/R/share?text=")
                     } label: {
-                        Text("LINE")
-                            .font(.system(size: 13, weight: .heavy))
-                            .foregroundColor(.white)
+                        Image(uiImage: IconImages.line)
+                            .resizable()
                             .frame(width: 46, height: 46)
-                            .background(Color(red: 0.02, green: 0.78, blue: 0.33))
-                            .cornerRadius(12)
                     }
                     .keyboardShortcut("2", modifiers: .command)
                     // Messenger
                     Button {
                         copyAndOpen("fb-messenger://", fallback: "https://www.messenger.com/")
                     } label: {
-                        Image(systemName: "bolt.fill")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.white)
+                        Image(uiImage: IconImages.messenger)
+                            .resizable()
                             .frame(width: 46, height: 46)
-                            .background(LinearGradient(colors: [Color(red: 0, green: 0.78, blue: 1), Color(red: 0.63, green: 0.2, blue: 1), Color(red: 1, green: 0.32, blue: 0.5)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .cornerRadius(12)
                     }
                     .keyboardShortcut("3", modifiers: .command)
                     // Chrome
                     Button {
                         openEncoded("googlechrome://www.google.com/search?q=")
                     } label: {
-                        ZStack {
-                            Circle().fill(Color(red: 0.98, green: 0.74, blue: 0.02))
-                            Circle().fill(Color(red: 0.26, green: 0.52, blue: 0.96))
-                                .frame(width: 20, height: 20)
-                                .overlay(Circle().stroke(Color.white, lineWidth: 3))
-                        }
-                        .frame(width: 44, height: 44)
-                        .frame(width: 46, height: 46)
-                        .background(Color.white)
-                        .cornerRadius(12)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+                        Image(uiImage: IconImages.chrome)
+                            .resizable()
+                            .frame(width: 46, height: 46)
                     }
                     .keyboardShortcut("4", modifiers: .command)
                     // Muse
                     Button {
                         copyAndOpen("https://muse.ai")
                     } label: {
-                        Text("m")
-                            .font(.system(size: 30, weight: .heavy, design: .rounded))
-                            .italic()
-                            .foregroundColor(Color(red: 0.1, green: 0.35, blue: 0.95))
+                        Image(uiImage: IconImages.muse)
+                            .resizable()
                             .frame(width: 46, height: 46)
-                            .background(Color.white)
-                            .cornerRadius(12)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
                     }
                     .keyboardShortcut("5", modifiers: .command)
                     Spacer()
