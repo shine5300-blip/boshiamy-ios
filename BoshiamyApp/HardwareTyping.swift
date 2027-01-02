@@ -77,10 +77,11 @@ final class HardwareTypingModel: ObservableObject {
                let first = candidates.first {
                 commit(first)
             }
-            if composition.count < 5 {
-                composition.append(lower)
-                refreshCandidates()
+            if composition.count >= 5 {
+                commit(candidates.first ?? composition)
             }
+            composition.append(lower)
+            refreshCandidates()
             return true
         }
         // 其他標點：先上第一候選，再插入全形標點
