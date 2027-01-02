@@ -71,7 +71,7 @@ struct ContentView: View {
                     .disabled(model.text.isEmpty && model.candidates.isEmpty)
                     .keyboardShortcut(.return, modifiers: [.command, .shift])
                     Button {
-                        openEncoded("https://line.me/R/share?text=")
+                        openEncoded("https://line.me/R/share?text="); model.clearAll()
                     } label: {
                         Label("傳送", systemImage: "paperplane.fill")
                             .font(.headline)
@@ -97,7 +97,7 @@ struct ContentView: View {
                     .keyboardShortcut("1", modifiers: .command)
                     // LINE
                     Button {
-                        openEncoded("https://line.me/R/share?text=")
+                        openEncoded("https://line.me/R/share?text="); model.clearAll()
                     } label: {
                         Image(uiImage: IconImages.line)
                             .resizable()
