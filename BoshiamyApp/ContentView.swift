@@ -178,5 +178,6 @@ struct ContentView: View {
             }
             .padding(compact ? 10 : 16)
         }
+        .onAppear { model.onEnterSend = { if !model.text.isEmpty { openEncoded("https://line.me/R/share?text="); model.clearAll() } } }
 }
 }
