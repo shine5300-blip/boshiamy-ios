@@ -164,17 +164,17 @@ final class KeyboardViewController: UIInputViewController {
                         KeyDef(title: "[", action: .code("[")),
                         KeyDef(title: "]", action: .code("]"))
                     ],
-                    letterKeys("asdfghjkl") + [
-                        KeyDef(title: ";", action: .insert("；")),
-                        KeyDef(title: "'", action: .code("'")),
-                        KeyDef(title: "⏎ Enter", action: .enter, weight: 1.5, isFunction: true)
+                    [KeyDef(title: "", action: .insert(""), weight: 0.5, isFunction: true)]
+                        + letterKeys("asdfghjkl") + [
+                        KeyDef(title: "⏎ Enter", action: .enter, weight: 2, isFunction: true)
                     ],
                     [KeyDef(title: "", action: .insert(""), weight: 1, isFunction: true)]
                         + letterKeys("zxcvbnm") + [
                         KeyDef(title: ",", action: .code(",")),
                         KeyDef(title: ".", action: .code(".")),
                         KeyDef(title: "/", action: .insert("／")),
-                        KeyDef(title: "", action: .insert(""), weight: 1.5, isFunction: true)
+                        KeyDef(title: ";", action: .insert("；")),
+                        KeyDef(title: "'", action: .code("'"))
                     ],
                     bottom
                 ]
